@@ -18,6 +18,7 @@ const LIMIT_SCRIPT="local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call(
 const SAVE_SCRIPT="local current=redis.call('GET',KEYS[1]); local revision=0; if current then revision=cjson.decode(current).revision end; if revision~=tonumber(ARGV[1]) then return 0 end; redis.call('SET',KEYS[1],ARGV[2]); return 1"
 async function record(env){const raw=await redis(env,['GET',KEY]);return raw?JSON.parse(raw):{revision:0,data:empty()}}
 export function createHandler(route,env=process.env){
+ env={...env,UPSTASH_REDIS_REST_URL:env.UPSTASH_REDIS_REST_URL||env.KV_REST_API_URL||env.STORAGE_KV_REST_API_URL,UPSTASH_REDIS_REST_TOKEN:env.UPSTASH_REDIS_REST_TOKEN||env.KV_REST_API_TOKEN||env.STORAGE_KV_REST_API_TOKEN};
  return async function handle(req){
  if(!configured(env))return json({error:'Vercel setup required: configure the database and owner credentials.',setupRequired:true},503)
  try{

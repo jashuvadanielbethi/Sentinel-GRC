@@ -109,7 +109,7 @@ The default `npm run build` targets Cloudflare Workers. The repository's `vercel
 1. Import the GitHub repository into Vercel (framework: Vite; build command: `npm run build:vercel`; output directory: `dist`).
 2. Create an Upstash Redis database using the Vercel Marketplace or Upstash console. Connect it to the Vercel project.
 3. Under Project Settings → Environment Variables, set these server-only variables (Production and any intended Preview environments):
-   - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` — supplied by Upstash.
+   - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` — supplied by Upstash. The app also accepts Vercel's automatically populated `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `STORAGE_KV_REST_API_URL` and `STORAGE_KV_REST_API_TOKEN`). If the Marketplace integration populated these variables, do not duplicate or reveal the values. Use the read/write token, not the read-only token.
    - `GRC_OWNER_PASSWORD` — a strong unique password, minimum 16 characters.
    - `GRC_SESSION_SECRET` — independent random secret, minimum 32 characters. Generate with `openssl rand -hex 32`.
 4. Redeploy, then sign in with your owner password. The newly deployed Vercel workspace is empty. To transfer data from the Cloudflare workspace, use a private JSON backup and restore only after signing in.
