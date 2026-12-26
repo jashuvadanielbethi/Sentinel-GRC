@@ -100,3 +100,18 @@ Sentinel-GRC/
 - The sample workbook was opened and its five worksheets reconciled to CSV row and column counts.
 - Deployment succeeded, and a genuine deployed overview screenshot is included. Comprehensive live browser and independent security testing remain outstanding.
 - This is a functional private application, not certified enterprise compliance software. Team RBAC, immutable audit trails, file uploads, disaster recovery, external security testing and enterprise monitoring are future improvements. Evidence records are metadata and links, not validation of actual ISO 27001 or SOC 2 compliance. Workspace payloads are limited to 500 KB.
+
+
+## Deploy on Vercel (separate private workspace)
+
+The default `npm run build` targets Cloudflare Workers. The repository's `vercel.json` instead selects `npm run build:vercel` and serves Vite's `dist/index.html`, with protected Vercel Functions under `api/`.
+
+1. Import the GitHub repository into Vercel (framework: Vite; build command: `npm run build:vercel`; output directory: `dist`).
+2. Create an Upstash Redis database using the Vercel Marketplace or Upstash console. Connect it to the Vercel project.
+3. Under Project Settings → Environment Variables, set these server-only variables (Production and any intended Preview environments):
+   - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` — supplied by Upstash.
+   - `GRC_OWNER_PASSWORD` — a strong unique password, minimum 16 characters.
+   - `GRC_SESSION_SECRET` — independent random secret, minimum 32 characters. Generate with `openssl rand -hex 32`.
+4. Redeploy, then sign in with your owner password. The newly deployed Vercel workspace is empty. To transfer data from the Cloudflare workspace, use a private JSON backup and restore only after signing in.
+
+Do not commit or share these variables, and do not use `VITE_` prefixes for secrets. The owner password is NOT a public recruiter login. The Vercel adapter uses one private administrator workspace, a signed eight-hour HttpOnly cookie, origin checks, login attempt throttling and atomic Redis revisions. It is a separate database from the Cloudflare D1 deployment; it does not automatically sync with D1. Changing the session secret invalidates existing sessions. This adapter passed local tests using mocked Redis; live Vercel and Upstash testing requires the owner to configure the environment. Additional enterprise-grade access management and security review remain necessary.

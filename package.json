@@ -6,7 +6,8 @@
   "scripts": {
     "build": "vite build && node scripts/build-worker.mjs",
     "dev": "vite --host 0.0.0.0",
-    "test": "node --test src/model.test.js"
+    "test": "node --test src/model.test.js",
+    "build:vercel": "vite build"
   },
   "dependencies": {
     "react": "^19.0.0",
