@@ -8,7 +8,7 @@ const KEY='sentinel-grc:workspace:owner:v1'
 const RATE='sentinel-grc:login-attempts:v1'
 const json=(data,status=200,extra={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra}})
 function equal(a,b){if(typeof a!=='string'||typeof b!=='string')return false;return timingSafeEqual(createHash('sha256').update(a).digest(),createHash('sha256').update(b).digest())}
-function configured(env){return /^https:\/\//.test(env.UPSTASH_REDIS_REST_URL||'')&&!!env.UPSTASH_REDIS_REST_TOKEN&&(env.GRC_OWNER_PASSWORD||'').length>=16&&(env.GRC_SESSION_SECRET||'').length>=32}
+function configurationIssues(env){const issues=[];if(!/^https:\/\//.test(env.UPSTASH_REDIS_REST_URL||''))issues.push('Redis REST URL missing or invalid');if(!env.UPSTASH_REDIS_REST_TOKEN)issues.push('Redis read/write REST token missing');if((env.GRC_OWNER_PASSWORD||'').length<16)issues.push('GRC_OWNER_PASSWORD missing or shorter than 16 characters');if((env.GRC_SESSION_SECRET||'').length<32)issues.push('GRC_SESSION_SECRET missing or shorter than 32 characters');return issues}
 function signature(body,env){return createHmac('sha256',env.GRC_SESSION_SECRET).update(body).digest('base64url')}
 function issue(env){const body=Buffer.from(JSON.stringify({exp:Date.now()+8*60*60*1000,nonce:randomBytes(16).toString('hex')})).toString('base64url');return body+'.'+signature(body,env)}
 function session(req,env){try{const raw=(req.headers.get('cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(cookieName+'='))?.slice(cookieName.length+1);if(!raw||raw.length>512)return false;const [body,sig,...other]=raw.split('.');if(other.length||!equal(sig,signature(body,env)))return false;const x=JSON.parse(Buffer.from(body,'base64url').toString());return Number.isSafeInteger(x.exp)&&x.exp>Date.now()}catch{return false}}
@@ -20,7 +20,7 @@ async function record(env){const raw=await redis(env,['GET',KEY]);return raw?JSO
 export function createHandler(route,env=process.env){
  env={...env,UPSTASH_REDIS_REST_URL:env.UPSTASH_REDIS_REST_URL||env.KV_REST_API_URL||env.STORAGE_KV_REST_API_URL,UPSTASH_REDIS_REST_TOKEN:env.UPSTASH_REDIS_REST_TOKEN||env.KV_REST_API_TOKEN||env.STORAGE_KV_REST_API_TOKEN};
  return async function handle(req){
- if(!configured(env))return json({error:'Vercel setup required: configure the database and owner credentials.',setupRequired:true},503)
+ const issues=configurationIssues(env);if(issues.length)return json({error:'Configuration incomplete: '+issues.join('; ')+'.',setupRequired:true},503)
  try{
  if(route==='login'&&req.method==='POST'){
   if(!sameOrigin(req)||!req.headers.get('content-type')?.startsWith('application/json'))return json({error:'Forbidden'},403)
