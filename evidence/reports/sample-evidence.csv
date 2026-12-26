@@ -1,0 +1,5 @@
+﻿"Evidence ID","Evidence","Vendor","Type","Framework","Status","Owner","Due date","URL","Notes"
+"EVD-001","ISO 27001 certificate","Northstar Cloud","Certification","ISO 27001","Received","IT Infrastructure","2027-01-20","","Sample metadata only; no actual certificate attached."
+"EVD-002","SOC 2 Type II report","Meridian Payroll","Assurance report","SOC 2","Requested","Compliance Team","2027-01-02","","Request the latest report and scope."
+"EVD-003","MFA configuration evidence","Meridian Payroll","Control evidence","Access Control","Requested","IAM Team","2026-12-22","","Request screenshots or exported configurations with secrets redacted."
+"EVD-004","Backup recovery test results","Meridian Payroll","Test report","Data Protection","Requested","IT Operations","2027-01-09","","Request the latest recovery exercise report."

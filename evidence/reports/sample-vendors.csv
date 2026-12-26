@@ -1,0 +1,3 @@
+﻿"Vendor","Service","Contact","Owner","Criticality","Lifecycle","Data classification","Risk score","Rating","Review due"
+"Northstar Cloud","Cloud infrastructure","security@northstar.example","IT Infrastructure","Critical","Active","Confidential","15","Low","2027-01-30"
+"Meridian Payroll","Payroll processing","risk@meridian.example","People Operations","High","Under review","Restricted","60","High","2027-01-04"
